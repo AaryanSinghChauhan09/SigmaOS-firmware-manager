@@ -1,85 +1,52 @@
 ---
 name: sigmaos-firmware-manager-maintenance
-description: Maintenance rules, current status, competitor gap analysis, and verification gates for SigmaOS-firmware-manager.
+description: Maintain SigmaOS-firmware-manager (system): User-facing firmware update manager — guided install/verify/rollback workflows, update policy, and journal over the fwupd mechanism
 ---
 
-# SigmaOS-firmware-manager — Component Maintenance Skill
+# SigmaOS-firmware-manager Maintenance & Parity Skill
 
-Use this skill whenever modifying `SigmaOS-firmware-manager` code, tests,
-manifests, or documentation.
+Use this skill whenever modifying `SigmaOS-firmware-manager` code, manifests, tests, or documentation.
 
-## 1. Component Identity
+## 1. Current Component Status (Observed)
 
-| Field | Value |
-|-------|-------|
-| **Name** | `SigmaOS-firmware-manager` |
-| **Kebab** | `firmware-manager` |
-| **Description** | User-facing firmware update manager — guided install/verify/rollback workflows, update policy, and journal over the fwupd mechanism |
-| **Version** | 0.1.0 |
-| **Kind** | component |
-| **Category** | System |
-| **Language** | rust |
-| **License** | GPL-3.0-or-later |
-| **Tier** | Tier 2 |
-| **Provides** | firmware-manager, update-policy, firmware-journal |
-| **Depends on** | SigmaOS-fwupd |
+- **Component:** `SigmaOS-firmware-manager` · **Version:** `0.1.0` · **Category:** `system` · **Maturity:** `Beta`
+- **Primary Language:** `Rust` · **Source Files:** 2 (1029 non-empty LOC) · **Dedicated Test Files:** 1
+- **Rust Safety Guard (`#![forbid(unsafe_code)]`):** Yes
+- **Provides:** `firmware-manager`, `update-policy`, `firmware-journal`
+- **Depends On:** `SigmaOS-fwupd`
+- **Test Evidence:** 11 AAA lib tests + 3 CLI integration tests; fmt/clippy clean; e2e smoke-tested against fake fwupd (delegation, confirm policy, journal, history)
+- **Next Milestone:** LVFS metadata cache / get-updates matching, scheduled auto-update mode, desktop notification hook
 
-## 2. Current Status
+## 2. Source of Truth
 
-- **Working State:** Implemented — `src/lib.rs` (`Config` parser,
-  `glob_match`, `Journal` JSONL, `Runner`/`ProcOutput` abstraction,
-  `Manager` delegating to the `fwupd` mechanism binary) +
-  `src/main.rs` CLI (`devices`, `updates`, `check`, `install`,
-  `rollback`, `history`; `--yes`, `--dry-run`, `--config`,
-  `--fwupd-bin`, `--journal`).
-- **Maturity:** Beta
-- **Test Evidence:** 11 AAA lib tests (config parse/reject, glob,
-  confirm policy, journal roundtrip incl. JSON escapes, delegation,
-  failure journaling) + 3 CLI integration tests (`--help`/`--version`,
-  dry-run never spawns fwupd nor writes journal, empty history);
-  fmt/clippy clean; end-to-end smoke-tested against a fake `fwupd`
-  script (devices passthrough, `--yes` install, interactive decline,
-  journal + history output verified).
-- **Next Milestone:** LVFS metadata cache / `get-updates` device
-  matching against local journal, scheduled/auto-update daemon mode,
-  desktop-notification hook, `.changes`-style multi-file firmware
-  bundles.
-- **CI Workflows:** see `.github/workflows/component-ci.yml`
-- **Git State:** `main`; GitHub repo pending rate-limit cooldown at
-  time of writing (committed locally).
+- `COMPONENT.toml`: component contract (`provides`, `depends_on`), version, and maturity.
+- `STATUS.md` & `wiki/`: current working status, connections, and dated roadmap.
+- `tools-sigmaos.sh`: fleet interconnect hook.
+- Key source files: `src/lib.rs`, `src/main.rs`
 
-## 3. Rules & Guidelines
+## 3. Domain Rules & Open-Source OS Parity (Kernel, Bootloader & Hardware Abstraction)
 
-### 3.1 Non-Negotiable Directives (all SigmaOS repos)
+- **Competitor Parity Benchmarks (Internal Reference Only):** Arch/Linux LTS & hardened kernels, FreeBSD/OpenBSD kernel isolation, Redox/seL4 capability microkernel & Tock capsule patterns, systemd-boot/GRUB/Limine.
+- **SigmaOS Core Mandates:**
+  - **No Demo & No Stub:** ship real, tested code; never leave `todo!()` or dummy outputs.
+  - **SigmaOS Identity Only:** never leak upstream/external project names into shipped code, comments, or UI. Maintain `GPL-3.0-or-later`.
+  - **SOLID, GRASP & Systems Discipline:** Single Responsibility, Interface Segregation, Separation of Mechanism & Policy, Fail-Fast, Secure Defaults, DRY/KISS/YAGNI.
+  - **Git & Security Hygiene:** single `main` branch (feature branches only for isolated tests, merged after passing), zero hardcoded secrets, no stale tags/releases.
+- **Domain-Specific Rules:**
+  - Enforce strict memory discipline, deterministic error handling, and explicit hardware/ABI boundaries.
+  - Keep kernel/boot configuration declarative and swappable across Linux LTS/hardened and BSD-track targets.
+  - Validate boot parameters, partition UUIDs, and firmware paths fail-fast before mutating boot state.
+  - Never hardcode host-specific device paths or weaken Secure Boot / signature verification defaults.
 
-- **SigmaOS Identity Only:** no upstream distro names in shipped code/CLI/docs.
-- **No Demo, No Stub:** real tested code only.
-- **No Unsafe Code:** `#![forbid(unsafe_code)]` enforced.
-- **GPL-3.0-or-later.**
-- **Zero Hardcoded Secrets.**
+## 4. Known Gaps & Competitor Parity Checklist
 
-### 3.2 Component-Specific Rules
+- [ ] Verify swappable kernel/bootloader contract in `COMPONENT.toml` and `tools-sigmaos.sh`.
+- [ ] Add deterministic parser/config validation tests (including malformed boot entries and failure paths).
+- [ ] Document hardware/QEMU boot verification evidence in `STATUS.md` and `wiki/`.
 
-- **Mechanism/policy separation:** flashing, signature verification,
-  and device enumeration belong to `SigmaOS-fwupd`; this component
-  only decides *when* and *how* to invoke it. Never reimplement flash
-  logic here.
-- **Fail-safe defaults:** `require_confirm = true` unless the device
-  matches an `auto_update` glob; non-interactive stdin (EOF) always
-  declines prompts; `--dry-run` must never spawn fwupd or write the
-  journal.
-- **Journal integrity:** entries are append-only JSONL; every mutating
-  or verifying action is journaled with result `ok`/`failed` and the
-  delegated stderr on failure. Malformed journal lines are skipped on
-  read, never fatal.
-- **Test isolation:** all process execution goes through the `Runner`
-  trait; tests use `FakeRunner` or `--fwupd-bin` pointing at fixtures.
-  Never flash real hardware in tests.
-- **Config surface:** only `fwupd_bin`, `require_confirm`,
-  `auto_update` keys; unknown keys and bad booleans are hard errors
-  (fail-fast, no silent ignore).
+## 5. Mandatory Verification Gate
 
-### 3.3 Build & Test Commands
+Run these checks before committing or marking any change done (never report a check as passing unless run on the final tree):
 
 ```sh
 cargo fmt --all -- --check
@@ -88,33 +55,4 @@ cargo build
 cargo test
 ```
 
-### 3.4 Competitor Gap Analysis (fwupd + firmware-manager row)
-
-| Capability | firmware-manager-class | SigmaOS-firmware-manager |
-|---|---|---|
-| Device enumeration | fwupdmgr device list | implemented (delegates to fwupd) |
-| Signature verify | detached GPG/cab check | implemented (`check` → `--verify`) |
-| Guided install | confirm + flash + journal | implemented (`install`, policy-gated) |
-| Rollback | previous-version restore | implemented (`rollback`) |
-| Update policy | auto-update rules | implemented (`auto_update` globs) |
-| Operation journal | history/audit log | implemented (JSONL journal) |
-| LVFS refresh/metadata | remote catalog | missing (next) |
-| GUI/TUI frontend | GTK/QML app | missing (next) |
-
-### 3.5 Security & Documentation Notes
-
-- The manager never bypasses fwupd signature verification;
-  `--no-signature`-style escapes are deliberately not exposed here.
-- Journal lives under `$XDG_STATE_HOME/sigmaos/firmware/` (or
-  `~/.local/state`); `--journal` overrides for tests/containers.
-- Config resolution: `--config` > `$XDG_CONFIG_HOME/sigmaos/` >
-  `~/.config/sigmaos/` > `/etc/sigmaos/firmware-manager.conf`.
-
-## 4. Verification Checklist Before Commit
-
-- [ ] `cargo fmt --all -- --check` clean
-- [ ] `cargo clippy --all-targets --all-features -- -D warnings` clean
-- [ ] `cargo test` green (AAA tests for every new path)
-- [ ] `COMPONENT.toml` maturity/test_evidence updated
-- [ ] `STATUS.md` / `AI-AGENT-STATUS.md` regenerated
-- [ ] Commit on `main`, push `origin main` (once GitHub repo exists)
+When `[contract]` (`provides` or `depends_on`) changes, also run `make verify` in `SigmaOS`.
