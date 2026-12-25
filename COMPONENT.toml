@@ -1,0 +1,17 @@
+[component]
+name = "SigmaOS-firmware-manager"
+tier = 2
+stability = "scaffold"
+language = "rust"
+license = "GPL-3.0-or-later"
+description = "User-facing firmware update manager — guided install/verify/rollback workflows, update policy, and journal over the fwupd mechanism"
+upstream = []
+
+[contract]
+provides = ["firmware-manager","update-policy" "firmware-journal"]
+depends_on = ["SigmaOS-fwupd"]
+
+[maturity]
+status = "Scaffold"
+test_evidence = "Compiles and passes AAA unit tests"
+next_milestone = "Hardware and runtime integration"
