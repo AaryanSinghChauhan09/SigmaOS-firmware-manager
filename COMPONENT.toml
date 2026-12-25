@@ -1,17 +1,17 @@
 [component]
 name = "SigmaOS-firmware-manager"
 tier = 2
-stability = "scaffold"
+stability = "beta"
 language = "rust"
 license = "GPL-3.0-or-later"
 description = "User-facing firmware update manager — guided install/verify/rollback workflows, update policy, and journal over the fwupd mechanism"
 upstream = []
 
 [contract]
-provides = ["firmware-manager","update-policy" "firmware-journal"]
+provides = ["firmware-manager", "update-policy", "firmware-journal"]
 depends_on = ["SigmaOS-fwupd"]
 
 [maturity]
-status = "Scaffold"
-test_evidence = "Compiles and passes AAA unit tests"
-next_milestone = "Hardware and runtime integration"
+status = "Beta"
+test_evidence = "11 AAA lib tests + 3 CLI integration tests; fmt/clippy clean; e2e smoke-tested against fake fwupd (delegation, confirm policy, journal, history)"
+next_milestone = "LVFS metadata cache / get-updates matching, scheduled auto-update mode, desktop notification hook"
