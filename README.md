@@ -57,3 +57,13 @@ cargo fmt --check
 ```
 
 See `AGENTS.md` and `.agents/skills/sigmaos-firmware-manager-maintenance/SKILL.md`.
+
+## See Also
+
+- [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector & registry
+- [SigmaOS-meta](https://github.com/AaryanSinghChauhan09/SigmaOS-meta) — fleet status & agent guide
+- [SigmaOS-ISO](https://github.com/AaryanSinghChauhan09/SigmaOS-ISO) — bootable images + installers
+
+## Depends on
+
+- [SigmaOS-fwupd](https://github.com/AaryanSinghChauhan09/SigmaOS-fwupd) — declared dependency
