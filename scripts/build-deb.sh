@@ -74,7 +74,7 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Depends: libc6
-Description: SigmaOS-firmware-manager
+Description: User-facing firmware update manager
  SigmaOS-firmware-manager — user-facing firmware update manager.
 CTL
 
