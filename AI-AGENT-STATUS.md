@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-firmware-manager
 - **Description:** User-facing firmware update manager — guided install/verify/rollback workflows, update policy, and journal over the fwupd mechanism
-- **Implementation:** Rust — 3 source file(s), ~1168 LOC
+- **Implementation:** Rust — 3 source file(s), ~1168 LOC + 2 shell script(s), ~205 LOC
 - **Language:** rust · **Maturity:** Beta
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** chore: regenerate maintenance skills from live repo state (2026-12-25)
+- **Last commit:** docs(wiki): add _Sidebar.md navigation generated from wiki pages (2027-01-01)
 - **Working tree:** clean
 
 ## Connection status
@@ -19,7 +19,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-firmware-manager.git
 - **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
-- **Interconnect:** **MISSING** `tools-sigmaos.sh`
+- **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** firmware-manager, update-policy, firmware-journal
 - **Depends on:** SigmaOS-fwupd
 
