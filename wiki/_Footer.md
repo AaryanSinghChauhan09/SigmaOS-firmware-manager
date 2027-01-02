@@ -1,0 +1,1 @@
+**SigmaOS-firmware-manager** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-firmware-manager) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-firmware-manager/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
