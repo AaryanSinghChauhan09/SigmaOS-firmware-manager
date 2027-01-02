@@ -1,6 +1,7 @@
 ## SigmaOS-firmware-manager
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-firmware-manager — Development Plan
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-firmware-manager — Regression Matrix
 - [SIGMAOS-FIRMWARE-MANAGER_Wiki](SIGMAOS-FIRMWARE-MANAGER_Wiki.md) — SigmaOS-SigmaOS-firmware-manager Component Wiki
 
