@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 //! sigmaos-firmware-manager — user-facing firmware update manager.
 //!
 //! Policy/UX layer over the `fwupd` mechanism binary: guided
